@@ -146,8 +146,12 @@ try {
         Save-Icon $sourceImage $crop (Join-Path $res "mipmap-$($d.Name)\ic_launcher_round.png") $d.Icon $true 1.0 $null
         Save-Icon $sourceImage $crop (Join-Path $res "drawable-$($d.Name)\ic_launcher_photo.png") $d.Fore $false 1.0 $null
     }
+
+    # The web UI and favicon use the same circular artwork.
+    $repo = Split-Path -Parent $here
+    Save-Icon $sourceImage $crop (Join-Path $repo "logo.png") 256 $true 1.0 $null
 } finally {
     $sourceImage.Dispose()
 }
 
-Write-Host "Launcher icons regenerated from $Source"
+Write-Host "Launcher icons and web logo regenerated from $Source"

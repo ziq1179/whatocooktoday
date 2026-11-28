@@ -200,7 +200,7 @@ Keep that keystore safe — losing it means you can never update the app on Play
 | Package / application id | `AndroidManifest.xml` (`package`) and the `java/com/whattocook/today` folder |
 | Version | `AndroidManifest.xml` (`versionCode` / `versionName`) |
 | Colours | `res/values/colors.xml` |
-| Launcher icon | `design/icon-source.png` + `make-icons.ps1` regenerates all icon PNGs; `res/drawable/ic_launcher_foreground.xml` is the monochrome layer |
+| Launcher icon | `design/icon-source.png` + `make-icons.ps1` regenerates all launcher icons and the root `logo.png`; `res/drawable/ic_launcher_foreground.xml` is the monochrome layer |
 | Minimum Android | `--min-sdk-version` in `build.ps1` (currently 26 = Android 8.0) |
 | Status bar / toolbar tint | `MainActivity.java` (`CHROME`) |
 | Groq model used by the scan | `scanner.js` (`MODEL`) |
