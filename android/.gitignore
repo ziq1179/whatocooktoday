@@ -1,0 +1,6 @@
+build/
+debug.keystore
+last-log.txt
+app/src/main/assets/
+*.apk
+*.apk.idsig

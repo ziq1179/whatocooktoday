@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What to cook today?</title>
+  <meta name="description" content="One answer for breakfast, lunch or dinner. Tell it your time, effort and budget — it picks the meal.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <p class="eyebrow" id="today"></p>
+      <h1>What to cook<br><em id="heroMeal">for dinner?</em></h1>
+      <p class="sub">One answer for breakfast, lunch or dinner. No scrolling through recipes you'll never make.</p>
+    </header>
+
+    <section class="controls" aria-label="Preferences">
+      <div class="control">
+        <span class="control__label" id="mealLabel">Meal</span>
+        <div class="pills" id="mealPills" role="group" aria-labelledby="mealLabel"></div>
+      </div>
+      <div class="control">
+        <span class="control__label" id="timeLabel">Time</span>
+        <div class="pills" id="timePills" role="group" aria-labelledby="timeLabel"></div>
+      </div>
+      <div class="control">
+        <span class="control__label" id="effortLabel">Effort</span>
+        <div class="pills" id="effortPills" role="group" aria-labelledby="effortLabel"></div>
+      </div>
+      <div class="control">
+        <span class="control__label" id="costLabel">Budget</span>
+        <div class="pills" id="costPills" role="group" aria-labelledby="costLabel"></div>
+      </div>
+      <div class="control control--cuisine">
+        <span class="control__label" id="cuisineLabel">Cuisine</span>
+        <select class="control__select" id="cuisineSelect" aria-labelledby="cuisineLabel"></select>
+      </div>
+    </section>
+
+    <section class="pantry">
+      <div class="pantry__bar">
+        <button type="button" class="pantry__toggle" id="pantryToggle" aria-expanded="false" aria-controls="pantryBody">
+          <span class="pantry__title">What's already in your kitchen?</span>
+          <span class="pantry__state" id="pantryState">optional</span>
+        </button>
+        <button type="button" class="scan__trigger" id="scanStart" aria-controls="scanPanel">
+          <svg class="scan__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"
+               fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8.5h3L7.4 6.5h9.2L18 8.5h3v10H3z" />
+            <circle cx="12" cy="13.2" r="3.3" />
+          </svg>
+          <span>Scan fridge</span>
+        </button>
+      </div>
+
+      <input type="file" id="scanFile" accept="image/*" capture="environment" hidden>
+
+      <div class="scan" id="scanPanel" hidden>
+        <div class="scan__head">
+          <span class="scan__tag">Fridge scan</span>
+          <button type="button" class="scan__x" id="scanClose" aria-label="Close the scan">×</button>
+        </div>
+        <div class="scan__body">
+          <div class="scan__photo" id="scanPhotoWrap" hidden>
+            <img id="scanPhoto" alt="The photo you took">
+            <div class="scan__spin" id="scanSpin" hidden aria-hidden="true"></div>
+          </div>
+          <div class="scan__col">
+            <p class="scan__status" id="scanStatus" role="status">Reading your fridge…</p>
+            <div class="chips" id="scanResults"></div>
+          </div>
+        </div>
+        <div class="scan__actions" id="scanActions" hidden>
+          <button type="button" class="btn btn--primary" id="scanApply">Add these</button>
+          <button type="button" class="btn btn--ghost" id="scanRetry">Another photo</button>
+        </div>
+      </div>
+
+      <div class="keypanel" id="keyPanel" hidden>
+        <div class="keypanel__head">
+          <span class="keypanel__title">Groq API key</span>
+          <button type="button" class="scan__x" id="keyClose" aria-label="Close key settings">×</button>
+        </div>
+        <div class="keypanel__row">
+          <input id="keyInput" type="password" placeholder="gsk_…" autocomplete="off" spellcheck="false" aria-label="Groq API key">
+          <button type="button" class="btn btn--mini" id="keySave">Save</button>
+          <button type="button" class="link" id="keyForget" hidden>Remove</button>
+        </div>
+        <p class="keypanel__note">Kept on this device only, and sent to Groq with your requests. <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Get a key ↗</a></p>
+      </div>
+
+      <div class="pantry__body" id="pantryBody" hidden>
+        <p class="pantry__hint">Tick whatever you have. We'll favour meals that need nothing extra.</p>
+        <div class="chips" id="pantryChips"></div>
+        <form class="pantry__add" id="pantryForm">
+          <input type="text" id="pantryInput" placeholder="Something else… e.g. feta" autocomplete="off" aria-label="Add an ingredient">
+          <button type="submit" class="btn btn--mini">Add</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="answer" id="answer" aria-live="polite" aria-atomic="true"></section>
+
+    <footer class="foot">
+      <span class="foot__stats" id="stats"></span>
+      <span class="foot__hint"><kbd>1</kbd>–<kbd>3</kbd> meal · <kbd>N</kbd> another · <kbd>C</kbd> if you cooked it</span>
+      <button type="button" class="foot__reset" id="reset">Reset history</button>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="recipes.js"></script>
+  <script src="ai.js"></script>
+  <script src="scanner.js"></script>
+  <script src="chef.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
