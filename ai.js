@@ -1,20 +1,16 @@
 /*
   Shared Groq plumbing.
 
-  The fridge scan and the chef's recipe generator talk to the same endpoint with
-  the same credential, so the transport and the key live here rather than in each
-  feature file.
-
-  In the Android app a native bridge owns the key and makes the request, so this
-  page never sees one. In a browser the user supplies their own key, which is kept
-  in localStorage on that device only.
+  There is no key UI and no key in web storage. In the Android app a Java bridge
+  owns the credential and makes the request. In a browser the page posts to the
+  bundled local back end (/api/groq), which adds the Authorization header from
+  secrets.xml before forwarding to Groq. The page only ever sees the reply.
 */
 window.WCT = window.WCT || {};
 (function () {
   "use strict";
 
-  var KEY_STORAGE = "wct.groq.key";
-  var ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
+  var PROXY = "/api/groq";
   var TIMEOUT_MS = 45000;
 
   function ApiError(status, body) {
@@ -26,29 +22,15 @@ window.WCT = window.WCT || {};
   ApiError.prototype = Object.create(Error.prototype);
   ApiError.prototype.constructor = ApiError;
 
-  /* ---------- key ---------- */
-
-  function readKey() {
-    try {
-      return (localStorage.getItem(KEY_STORAGE) || "").trim();
-    } catch (e) {
-      return "";
-    }
-  }
-
-  function writeKey(value) {
-    try {
-      if (value) localStorage.setItem(KEY_STORAGE, value);
-      else localStorage.removeItem(KEY_STORAGE);
-    } catch (e) {
-      /* private mode — the key just won't persist */
-    }
-  }
-
   /* ---------- transport ---------- */
 
   function bridge() {
     return window.ScanBridge && typeof window.ScanBridge.post === "function" ? window.ScanBridge : null;
+  }
+
+  /* True when a request can be made without asking the user for anything. */
+  function available() {
+    return !!bridge() || /^https?:$/.test(window.location.protocol);
   }
 
   var pending = {};
@@ -114,19 +96,16 @@ window.WCT = window.WCT || {};
     });
   }
 
-  /* Browser: POST with the user's own key. */
-  function viaFetch(payload, key) {
+  /* Browser: POST to the local back end, which holds the credential. */
+  function viaProxy(payload) {
     var controller = window.AbortController ? new AbortController() : null;
     var timer = window.setTimeout(function () {
       if (controller) controller.abort();
     }, TIMEOUT_MS);
 
-    return fetch(ENDPOINT, {
+    return fetch(PROXY, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + key
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
       signal: controller ? controller.signal : undefined
     }).then(function (response) {
@@ -140,8 +119,7 @@ window.WCT = window.WCT || {};
 
   /* A payload goes in; the model's raw message content comes out. */
   function complete(payload) {
-    var native = bridge();
-    var request = native ? viaApp(payload) : viaFetch(payload, readKey());
+    var request = bridge() ? viaApp(payload) : viaProxy(payload);
 
     return request.then(function (response) {
       return response.text().then(function (text) {
@@ -195,30 +173,12 @@ window.WCT = window.WCT || {};
     return "";
   }
 
-  function hasKey() {
-    return !!bridge() || !!readKey();
-  }
-
   WCT.ai = {
     ApiError: ApiError,
-    readKey: readKey,
-    writeKey: writeKey,
-    hasKey: hasKey,
-    useBuiltInKey: function () {
-      return !!bridge();
-    },
+    available: available,
+    useBuiltInKey: available,
     complete: complete,
     parseJson: parseJson,
-    reasonFrom: reasonFrom,
-
-    /* The scan UI fills this in: it knows how to show the key panel. */
-    askForKey: null,
-
-    /* True when a request can be made; otherwise ask for a key and return false. */
-    ensureKey: function (message) {
-      if (hasKey()) return true;
-      if (typeof WCT.ai.askForKey === "function") WCT.ai.askForKey(message);
-      return false;
-    }
+    reasonFrom: reasonFrom
   };
 })();

@@ -489,8 +489,8 @@
       return;
     }
 
-    if (!WCT.ai.ensureKey()) {
-      toast("Add a Groq key to ask the chef. Everything else still works without one.");
+    if (!WCT.ai.available()) {
+      toast("The chef needs the local server. Everything else still works offline.");
       return;
     }
 
@@ -508,12 +508,6 @@
       button.disabled = false;
       button.classList.remove("is-busy");
       button.innerHTML = label;
-
-      if (err && (err.status === 401 || err.status === 403) && !WCT.ai.useBuiltInKey()) {
-        toast(WCT.chef.message(err));
-        WCT.ai.askForKey();
-        return;
-      }
 
       toast(WCT.chef.message(err));
     }).then(function () {

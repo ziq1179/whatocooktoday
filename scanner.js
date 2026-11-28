@@ -6,8 +6,8 @@
   about recipes, scoring or the pantry.
 
   The rest of the app works offline. This bit needs the network. In the Android
-  build the key is held by the app and this file never sees it; in a browser the
-  user supplies their own key, which lives in localStorage on that device only.
+  build the key is held by the app; in a browser it lives in the local back end.
+  Neither path ever puts a key in this page.
 */
 (function () {
   "use strict";
@@ -16,9 +16,7 @@
   var MAX_EDGE = 1280;
   var MAX_ITEMS = 24;
 
-  /* Transport, key handling and JSON digging all live in ai.js. */
-  var readKey = WCT.ai.readKey;
-  var writeKey = WCT.ai.writeKey;
+  /* Transport and JSON digging live in ai.js. */
 
   /* Things vision models like to name that we cannot cook with. */
   var NOT_FOOD = [
@@ -55,19 +53,6 @@
     return String(str).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
-  }
-
-  /* ---------- api key ---------- */
-
-  function openKeyPanel(focus) {
-    ui.keyPanel.hidden = false;
-    ui.keyInput.value = readKey();
-    ui.keyForget.hidden = !readKey();
-    if (focus) ui.keyInput.focus();
-  }
-
-  function closeKeyPanel() {
-    ui.keyPanel.hidden = true;
   }
 
   /* ---------- panel plumbing ---------- */
@@ -267,15 +252,13 @@
   function analyse(file) {
     if (busy) return;
 
-    if (!WCT.ai.hasKey()) {
-      openKeyPanel(true);
-      setStatus("Add your Groq key first. It stays on this device.", "error");
+    if (!WCT.ai.available()) {
+      setStatus("Open the app through its local server to scan. Everything else works offline.", "error");
       openPanel();
       return;
     }
 
     busy = true;
-    closeKeyPanel();
     openPanel();
     resetForNewPhoto();
     setStatus("Reading your fridge…", "working");
@@ -309,12 +292,7 @@
       setStatus("That took too long. Check your signal and try again.", "error");
     } else if (err instanceof WCT.ai.ApiError) {
       if (err.status === 401 || err.status === 403) {
-        if (WCT.ai.useBuiltInKey()) {
-          setStatus("Scanning isn't available right now. You can still add ingredients by hand.", "error");
-        } else {
-          setStatus("Groq rejected that key. Check it and try again.", "error");
-          openKeyPanel(true);
-        }
+        setStatus("Scanning isn't available right now. You can still add ingredients by hand.", "error");
       } else if (err.status === 429) {
         setStatus("Groq is rate-limiting you. Give it a minute, then retry.", "error");
       } else if (err.status === 400) {
@@ -349,34 +327,17 @@
     ui.close = byId("scanClose");
     ui.trigger = byId("scanStart");
     ui.file = byId("scanFile");
-    ui.keyPanel = byId("keyPanel");
-    ui.keyInput = byId("keyInput");
-    ui.keySave = byId("keySave");
-    ui.keyForget = byId("keyForget");
-    ui.keyClose = byId("keyClose");
 
     if (!ui.panel || !ui.file) return;
 
-    /*
-     * The chef shares the same key, so when it needs one it borrows this panel
-     * rather than growing a second copy of it.
-     */
-    WCT.ai.askForKey = function () {
-      openKeyPanel(true);
-      if (ui.keyPanel.scrollIntoView) {
-        ui.keyPanel.scrollIntoView({ block: "nearest", behavior: "smooth" });
-      }
-    };
-
     ui.trigger.addEventListener("click", function () {
-      if (WCT.ai.hasKey()) {
-        ui.file.value = "";
-        ui.file.click();
-      } else {
-        openKeyPanel(true);
-        setStatus("Paste a Groq API key to scan. Everything else still works without one.", "error");
+      if (!WCT.ai.available()) {
+        setStatus("Open the app through its local server to scan. Everything else works offline.", "error");
         openPanel();
+        return;
       }
+      ui.file.value = "";
+      ui.file.click();
     });
 
     ui.file.addEventListener("change", function () {
@@ -405,36 +366,6 @@
     });
 
     ui.close.addEventListener("click", closePanel);
-
-    ui.keySave.addEventListener("click", function () {
-      var value = ui.keyInput.value.trim();
-      if (!value) {
-        setStatus("That key is empty.", "error");
-        return;
-      }
-      writeKey(value);
-      closeKeyPanel();
-      setStatus("Key saved. You're good to go.", "done");
-      showActions(false, false);
-      hideActions();
-      ui.trigger.focus();
-    });
-
-    ui.keyForget.addEventListener("click", function () {
-      writeKey("");
-      ui.keyInput.value = "";
-      ui.keyForget.hidden = true;
-      setStatus("Key removed.", "done");
-    });
-
-    ui.keyClose.addEventListener("click", closeKeyPanel);
-
-    ui.keyInput.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        ui.keySave.click();
-      }
-    });
 
     ui.file.addEventListener("click", function (e) {
       /* let the same file be re-picked after an error */

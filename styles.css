@@ -1016,70 +1016,6 @@ button {
   transform: none;
 }
 
-/* ---------- api key ---------- */
-
-.keypanel {
-  margin-top: 14px;
-  padding: 16px;
-  border: 1px solid var(--peach-deep);
-  border-radius: 20px;
-  background: var(--white);
-}
-
-.keypanel__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.keypanel__title {
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.keypanel__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.keypanel__row input {
-  flex: 1 1 200px;
-  min-width: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #fff;
-  font: inherit;
-  font-size: 13px;
-  color: var(--ink);
-}
-
-.keypanel__row input::placeholder {
-  color: #b09a85;
-}
-
-.keypanel__row input:focus {
-  outline: none;
-  border-color: var(--orange);
-  box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.16);
-}
-
-.keypanel__note {
-  margin: 10px 0 0;
-  font-size: 11.5px;
-  line-height: 1.55;
-  color: var(--muted);
-}
-
-.keypanel__note a {
-  color: var(--orange-ink);
-  text-underline-offset: 3px;
-}
-
 /* ---------- footer ---------- */
 
 .foot {
@@ -1234,10 +1170,6 @@ kbd {
   .scan__actions .btn {
     flex: 1 1 auto;
     text-align: center;
-  }
-
-  .keypanel__row input {
-    flex-basis: 100%;
   }
 
   .pill {

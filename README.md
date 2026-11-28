@@ -34,17 +34,20 @@ other preferences.
 
 ## Run it
 
-There is no build step and no dependencies. Open `index.html` in a browser.
+The offline app needs no setup: **double-click `index.html`**, or open it in any
+browser. Picking meals, cuisines, pantry and history all run on your machine and
+are stored in `localStorage`.
 
-- **Double-click `index.html`**, or
-- Right-click → *Open with* → your browser.
+**Scan fridge** and **Ask the chef** need the bundled back end. With JDK 21 on
+your PATH, run:
 
-Picking meals and everything else runs entirely on your machine. Your cooking
-history, preferences (including the cuisine) and pantry are stored in `localStorage`,
-so they survive a refresh but never leave your device.
+```bat
+server\start.bat
+```
 
-The optional exceptions are **Scan fridge** and **Ask the chef** — both send a
-request to Groq, and only when you tap them.
+Then open the URL it prints, normally **http://127.0.0.1:8765/**. There is no key
+box and nothing to paste — the server holds the credential and adds it only
+after the page sends a request. See `server/README.md` for details.
 
 ## Scan your fridge
 
@@ -56,18 +59,16 @@ rest of the app works exactly as before.
 2. Take a photo, or pick one from the gallery if the camera is unavailable.
 3. Check the list it found — untick anything wrong — then **Add these**.
 
-There are two ways the scan gets its key:
+Nobody is ever asked for a key:
 
 | Where | Key |
 | --- | --- |
-| **Android app** | Built in. Nobody is asked for anything — tap, photograph, done. |
-| **Browser** | You paste your own free [Groq key](https://console.groq.com/keys) the first time. It is stored in `localStorage` (`wct.groq.key`) and can be removed with **Remove**. |
+| **Android app** | `scanner.js` hands the request to `ScanBridge` (Java), which adds the header. |
+| **Browser** | `ai.js` posts to `/api/groq`; the local Java server adds the header. |
 
-In the Android app the key never enters the web page: `scanner.js` hands the
-request to `ScanBridge` (Java), which adds the `Authorization` header and calls
-Groq. So the key is not in `localStorage`, not in the page's memory, and not in
-the WebView's network log. It is still inside the APK, though — see
-`android/README.md` for what that means and how to change it.
+In both cases the key stays outside the web page: not in `localStorage`, not in
+page memory, and not in the browser's network log. The browser server reads the
+same obfuscated value the APK uses and serves only the eight public web files.
 
 How it works:
 
@@ -81,14 +82,12 @@ How it works:
 - The photo itself is not stored by the app; it only lives in the page while the
   scan panel is open.
 
-If a scan fails the app tells you why (bad key, rate limit, no connection) and
+If a scan fails the app tells you why (rate limit, no connection, etc.) and
 leaves your pantry untouched.
 
-**Key safety:** treat any Groq key like a password — anyone holding it can spend
-your quota. A key baked into an APK cannot be hidden from someone who opens the
-APK, so cap its spend in the Groq console and rotate it if it leaks. A key pasted
-into the browser lives in `localStorage` and is readable by anything else on that
-same origin, so avoid saving it on a shared web host.
+**Key safety:** the key is still recoverable from the public repo or the APK.
+Treat it as semi-public, cap its spend in the Groq console, and rotate it with
+`android\set-key.bat` if it leaks. The browser server binds to `127.0.0.1` only.
 
 ## Ask the chef
 

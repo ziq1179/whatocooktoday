@@ -280,9 +280,7 @@ window.WCT = window.WCT || {};
 
     if (err instanceof WCT.ai.ApiError) {
       if (err.status === 401 || err.status === 403) {
-        return WCT.ai.useBuiltInKey()
-          ? "The chef isn't available right now. Try again later."
-          : "Groq rejected that key. Check it and try again.";
+        return "The chef isn't available right now. Try again later.";
       }
       if (err.status === 429) return "Groq is busy right now. Give it a minute, then ask again.";
       if (err.status === 400) {

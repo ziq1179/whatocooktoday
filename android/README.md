@@ -95,8 +95,9 @@ android\build.bat
 ```
 
 or without arguments, `set-key.bat` prompts. It rewrites `secrets.xml` with the
-new obfuscated value, then the normal build puts it in the APK. `-Clear` removes
-the key, and the app falls back to asking each person for their own.
+new obfuscated value, then the normal build puts it in the APK. The browser
+back end (`server\start.bat`) reads this same file, so restart it after a change.
+`-Clear` disables the AI features until a key is set again.
 
 The key is baked in at build time, so an installed app keeps using the key it was
 built with until it is rebuilt and reinstalled.
