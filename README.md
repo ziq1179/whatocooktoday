@@ -49,6 +49,17 @@ Then open the URL it prints, normally **http://127.0.0.1:8765/**. There is no ke
 box and nothing to paste — the server holds the credential and adds it only
 after the page sends a request. See `server/README.md` for details.
 
+## Deploy to Vercel
+
+The repo is ready for Vercel too. `api/groq.mjs` is the server-side endpoint at
+`/api/groq`, so **Scan fridge** and **Ask the chef** work there as well.
+
+In the Vercel project, add an environment variable called `GROQ_API_KEY` with the
+Groq key, then redeploy. If you do not set it, the function falls back to the
+same obfuscated value in `android/app/src/main/res/values/secrets.xml`, so a
+plain push still works — but an environment variable is the cleaner option.
+The Node function is only for Vercel; your local build still needs no Node.js.
+
 ## Scan your fridge
 
 Take a photo of your fridge, cupboard or shopping bag and the app fills in your

@@ -25,3 +25,6 @@ restart the server afterwards. It is never sent to the browser.
 Only the eight public web files are served. The server binds to `127.0.0.1`, so
 it is reachable from this machine only. The obfuscated key is still recoverable
 from the public repo — treat it as semi-public and cap its spend in Groq.
+
+For Vercel, the same endpoint is provided by `api/groq.mjs`; this local server
+is only needed when running the app from your own machine.

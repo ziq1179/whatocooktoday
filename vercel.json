@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/groq.mjs": {
+      "maxDuration": 60,
+      "includeFiles": "android/app/src/main/res/values/secrets.xml"
+    }
+  }
+}
