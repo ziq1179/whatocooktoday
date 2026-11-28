@@ -21,6 +21,7 @@ if (-not $Source) { $Source = Join-Path $here "design\icon-source.png" }
 if (-not (Test-Path $Source)) { throw "Icon source not found: $Source" }
 
 $res = Join-Path $here "app\src\main\res"
+$Cream = "#F0E0D0"  # sampled from the artwork
 
 # Launcher icons are 48dp at each density. Adaptive-icon foregrounds are 108dp.
 $densities = @(
@@ -36,11 +37,18 @@ function Save-Icon {
         [System.Drawing.Image]$Image,
         [string]$Path,
         [int]$Size,
-        [bool]$Round
+        [bool]$Round,
+        [double]$Scale = 1.0,
+        [string]$Backdrop
     )
 
     $dir = Split-Path -Parent $Path
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
+
+    $inner = [int][math]::Round($Size * $Scale)
+    $pad = [int][math]::Floor(($Size - $inner) / 2)
+    $dest = New-Object System.Drawing.Rectangle $pad, $pad, $inner, $inner
+    $srcRect = New-Object System.Drawing.Rectangle 0, 0, $Image.Width, $Image.Height
 
     $bmp = New-Object System.Drawing.Bitmap $Size, $Size
     try {
@@ -52,20 +60,22 @@ function Save-Icon {
             $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
             $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
 
-            $dest = New-Object System.Drawing.Rectangle 0, 0, $Size, $Size
-            $srcRect = New-Object System.Drawing.Rectangle 0, 0, $Image.Width, $Image.Height
-
-            if ($Round) {
-                $clip = New-Object System.Drawing.Drawing2D.GraphicsPath
-                try {
+            $clip = $null
+            $brush = $null
+            try {
+                if ($Round) {
+                    $clip = New-Object System.Drawing.Drawing2D.GraphicsPath
                     $clip.AddEllipse((New-Object System.Drawing.Rectangle 0, 0, ($Size - 1), ($Size - 1)))
                     $g.SetClip($clip)
-                    $g.DrawImage($Image, $dest, $srcRect, [System.Drawing.GraphicsUnit]::Pixel)
-                } finally {
-                    $clip.Dispose()
                 }
-            } else {
+                if ($Backdrop) {
+                    $brush = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml($Backdrop))
+                    $g.FillRectangle($brush, (New-Object System.Drawing.Rectangle 0, 0, $Size, $Size))
+                }
                 $g.DrawImage($Image, $dest, $srcRect, [System.Drawing.GraphicsUnit]::Pixel)
+            } finally {
+                if ($brush) { $brush.Dispose() }
+                if ($clip) { $clip.Dispose() }
             }
         } finally {
             $g.Dispose()
@@ -79,9 +89,9 @@ function Save-Icon {
 $sourceImage = [System.Drawing.Image]::FromFile($Source)
 try {
     foreach ($d in $densities) {
-        Save-Icon $sourceImage (Join-Path $res "mipmap-$($d.Name)\ic_launcher.png") $d.Icon $false
-        Save-Icon $sourceImage (Join-Path $res "mipmap-$($d.Name)\ic_launcher_round.png") $d.Icon $true
-        Save-Icon $sourceImage (Join-Path $res "drawable-$($d.Name)\ic_launcher_photo.png") $d.Fore $false
+        Save-Icon $sourceImage (Join-Path $res "mipmap-$($d.Name)\ic_launcher.png") $d.Icon $false 1.0 $null
+        Save-Icon $sourceImage (Join-Path $res "mipmap-$($d.Name)\ic_launcher_round.png") $d.Icon $true 0.88 $Cream
+        Save-Icon $sourceImage (Join-Path $res "drawable-$($d.Name)\ic_launcher_photo.png") $d.Fore $false 0.88 $null
     }
 } finally {
     $sourceImage.Dispose()
