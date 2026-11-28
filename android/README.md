@@ -199,7 +199,8 @@ Keep that keystore safe — losing it means you can never update the app on Play
 | App name shown under the icon | `app/src/main/res/values/strings.xml` (`app_name`) |
 | Package / application id | `AndroidManifest.xml` (`package`) and the `java/com/whattocook/today` folder |
 | Version | `AndroidManifest.xml` (`versionCode` / `versionName`) |
-| Colours and icon | `res/values/colors.xml`, `res/drawable/ic_launcher_foreground.xml` |
+| Colours | `res/values/colors.xml` |
+| Launcher icon | `design/icon-source.png` + `make-icons.ps1` regenerates all icon PNGs; `res/drawable/ic_launcher_foreground.xml` is the monochrome layer |
 | Minimum Android | `--min-sdk-version` in `build.ps1` (currently 26 = Android 8.0) |
 | Status bar / toolbar tint | `MainActivity.java` (`CHROME`) |
 | Groq model used by the scan | `scanner.js` (`MODEL`) |
@@ -218,6 +219,8 @@ android/
   uninstall.bat                      remove the app from the phone
   wireless.bat                       optional Wi-Fi pairing (Android 11+)
   set-key.bat / set-key.ps1          replace the built-in Groq key
+  make-icons.ps1                     regenerates launcher icon PNGs
+  design/icon-source.png             source artwork for the launcher icon
   app/src/main/
     AndroidManifest.xml
     java/com/whattocook/today/
@@ -226,8 +229,10 @@ android/
       ScanBridge.java                posts Groq requests with the shared key
       Secrets.java                   decodes the key from resources
     res/
-      drawable/ic_launcher_foreground.xml
-      mipmap-anydpi-v26/ic_launcher.xml
+      drawable/ic_launcher_foreground.xml   monochrome adaptive-icon layer
+      drawable-*/ic_launcher_photo.png      colour adaptive-icon foreground
+      mipmap-*/ic_launcher{,_round}.png     legacy launcher icons
+      mipmap-anydpi-v26/ic_launcher*.xml    adaptive icons
       values/{colors,strings,styles}.xml
       values/secrets.xml             the obfuscated Groq key
     assets/                          copied from the repo root at build time
