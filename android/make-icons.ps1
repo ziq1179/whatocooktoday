@@ -31,9 +31,60 @@ $densities = @(
     @{ Name = "xxxhdpi"; Icon = 192; Fore = 432 }
 )
 
+function Get-IconCrop {
+    param([System.Drawing.Bitmap]$Bitmap)
+
+    $bg = $Bitmap.GetPixel(2, 2)
+    $minX = $Bitmap.Width
+    $minY = $Bitmap.Height
+    $maxX = 0
+    $maxY = 0
+    $hits = 0
+
+    for ($y = 0; $y -lt $Bitmap.Height; $y += 2) {
+        for ($x = 0; $x -lt $Bitmap.Width; $x += 2) {
+            $c = $Bitmap.GetPixel($x, $y)
+            $d = [math]::Sqrt(
+                [math]::Pow($c.R - $bg.R, 2) +
+                [math]::Pow($c.G - $bg.G, 2) +
+                [math]::Pow($c.B - $bg.B, 2)
+            )
+            if ($d -gt 45) {
+                $hits++
+                if ($x -lt $minX) { $minX = $x }
+                if ($x -gt $maxX) { $maxX = $x }
+                if ($y -lt $minY) { $minY = $y }
+                if ($y -gt $maxY) { $maxY = $y }
+            }
+        }
+    }
+
+    if ($hits -eq 0) {
+        return New-Object System.Drawing.Rectangle 0, 0, $Bitmap.Width, $Bitmap.Height
+    }
+
+    $subject = [math]::Max(($maxX - $minX + 1), ($maxY - $minY + 1))
+    $side = [int][math]::Round($subject * 1.10)  # 5% breathing room on each side
+    if ($side -gt $Bitmap.Width -or $side -gt $Bitmap.Height) {
+        $side = [math]::Min($Bitmap.Width, $Bitmap.Height)
+    }
+
+    $cx = [int](($minX + $maxX) / 2)
+    $cy = [int](($minY + $maxY) / 2)
+    $x = $cx - [int]($side / 2)
+    $y = $cy - [int]($side / 2)
+    if ($x -lt 0) { $x = 0 }
+    if ($y -lt 0) { $y = 0 }
+    if (($x + $side) -gt $Bitmap.Width) { $x = $Bitmap.Width - $side }
+    if (($y + $side) -gt $Bitmap.Height) { $y = $Bitmap.Height - $side }
+
+    return New-Object System.Drawing.Rectangle $x, $y, $side, $side
+}
+
 function Save-Icon {
     param(
         [System.Drawing.Image]$Image,
+        [System.Drawing.Rectangle]$Crop,
         [string]$Path,
         [int]$Size,
         [bool]$Round,
@@ -47,7 +98,7 @@ function Save-Icon {
     $inner = [int][math]::Round($Size * $Scale)
     $pad = [int][math]::Floor(($Size - $inner) / 2)
     $dest = New-Object System.Drawing.Rectangle $pad, $pad, $inner, $inner
-    $srcRect = New-Object System.Drawing.Rectangle 0, 0, $Image.Width, $Image.Height
+    $srcRect = $Crop
 
     $bmp = New-Object System.Drawing.Bitmap $Size, $Size
     try {
@@ -85,12 +136,15 @@ function Save-Icon {
     }
 }
 
-$sourceImage = [System.Drawing.Image]::FromFile($Source)
+$sourceImage = [System.Drawing.Bitmap]::FromFile($Source)
 try {
+    $crop = Get-IconCrop $sourceImage
+    Write-Host "Icon crop: $($crop.X),$($crop.Y) $($crop.Width)x$($crop.Height)"
+
     foreach ($d in $densities) {
-        Save-Icon $sourceImage (Join-Path $res "mipmap-$($d.Name)\ic_launcher.png") $d.Icon $false 1.0 $null
-        Save-Icon $sourceImage (Join-Path $res "mipmap-$($d.Name)\ic_launcher_round.png") $d.Icon $true 1.0 $null
-        Save-Icon $sourceImage (Join-Path $res "drawable-$($d.Name)\ic_launcher_photo.png") $d.Fore $false 1.0 $null
+        Save-Icon $sourceImage $crop (Join-Path $res "mipmap-$($d.Name)\ic_launcher.png") $d.Icon $false 1.0 $null
+        Save-Icon $sourceImage $crop (Join-Path $res "mipmap-$($d.Name)\ic_launcher_round.png") $d.Icon $true 1.0 $null
+        Save-Icon $sourceImage $crop (Join-Path $res "drawable-$($d.Name)\ic_launcher_photo.png") $d.Fore $false 1.0 $null
     }
 } finally {
     $sourceImage.Dispose()
