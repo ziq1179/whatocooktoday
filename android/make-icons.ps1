@@ -21,7 +21,6 @@ if (-not $Source) { $Source = Join-Path $here "design\icon-source.png" }
 if (-not (Test-Path $Source)) { throw "Icon source not found: $Source" }
 
 $res = Join-Path $here "app\src\main\res"
-$Cream = "#F0E0D0"  # sampled from the artwork
 
 # Launcher icons are 48dp at each density. Adaptive-icon foregrounds are 108dp.
 $densities = @(
@@ -90,8 +89,8 @@ $sourceImage = [System.Drawing.Image]::FromFile($Source)
 try {
     foreach ($d in $densities) {
         Save-Icon $sourceImage (Join-Path $res "mipmap-$($d.Name)\ic_launcher.png") $d.Icon $false 1.0 $null
-        Save-Icon $sourceImage (Join-Path $res "mipmap-$($d.Name)\ic_launcher_round.png") $d.Icon $true 0.88 $Cream
-        Save-Icon $sourceImage (Join-Path $res "drawable-$($d.Name)\ic_launcher_photo.png") $d.Fore $false 0.88 $null
+        Save-Icon $sourceImage (Join-Path $res "mipmap-$($d.Name)\ic_launcher_round.png") $d.Icon $true 1.0 $null
+        Save-Icon $sourceImage (Join-Path $res "drawable-$($d.Name)\ic_launcher_photo.png") $d.Fore $false 1.0 $null
     }
 } finally {
     $sourceImage.Dispose()
