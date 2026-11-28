@@ -86,7 +86,7 @@ Write-Host "Platform:    $platformJar"
 $assets = Join-Path $src "assets"
 New-Item -ItemType Directory -Force -Path $assets | Out-Null
 
-foreach ($name in @("index.html", "styles.css", "app.js", "recipes.js", "ai.js", "scanner.js", "chef.js")) {
+foreach ($name in @("index.html", "styles.css", "app.js", "recipes.js", "ai.js", "scanner.js", "chef.js", "logo.png")) {
     $from = Join-Path $repo $name
     if (-not (Test-Path $from)) { Stop-WithError "Missing web asset: $from" }
     Copy-Item $from (Join-Path $assets $name) -Force

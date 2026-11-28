@@ -237,5 +237,6 @@ android/
       values/secrets.xml             the obfuscated Groq key
     assets/                          copied from the repo root at build time
                                      (index.html, styles.css, app.js,
-                                      recipes.js, ai.js, scanner.js, chef.js)
+                                      recipes.js, ai.js, scanner.js, chef.js,
+                                       logo.png)
 ```
